@@ -1,9 +1,15 @@
-# Real player data — never committed. Foundry exports live outside this repo,
-# but ignore the filename pattern anyway in case one gets dropped in by mistake.
+# Real player data — never committed. Foundry exports live in exports/, ignored
+# as a whole folder; the filename patterns catch an export dropped anywhere else.
+# Patterns cover the older (FVTT-*-Char-Sheet-*) and Foundry v14 (fvtt-Actor-*) names.
 FVTT-*-Char-Sheet-*.json
+fvtt-Actor-*.json
+*enriched-*.json
 *.fvtt.json
 /data/
 /exports/
+
+# Personal Claude Code notes — machine-specific paths, never committed.
+CLAUDE.local.md
 
 # Secrets — the .env file holds real credentials; .env.example is the template.
 .env
