@@ -1,6 +1,6 @@
 # 0002 — Hybrid JSONB snapshot with an insert-only normalized read model
 
-**Status:** accepted · **Date:** 2026-09-27
+**Status:** superseded by [0003](0003-character-write-model-store-choices-derive-numbers.md) · **Date:** 2026-09-27
 
 ## Context
 

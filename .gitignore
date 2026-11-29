@@ -29,3 +29,7 @@ coverage/
 .vscode/
 .idea/
 *.log
+
+# Diagram generator output
+tools/diagrams/out/
+tools/diagrams/__pycache__/

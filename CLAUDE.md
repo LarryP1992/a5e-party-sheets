@@ -6,7 +6,7 @@ A learning project: the maintainer is a Salesforce developer learning web develo
 
 The site owns the A5E math: players add features and items and level up on the site, and every derived number (modifiers, AC, HP max, slots, resource maximums, attack and DC values) is computed here. Foundry VTT is not a data source for the running site; importing from Foundry may come later as an add-on.
 
-That direction replaced a read-only viewer fed by Foundry uploads (retired 2026-11-28). ADR 0002 (`docs/adr/0002-hybrid-snapshot-with-insert-only-read-model.md`) was written for the upload design: treat it as under review until a new ADR confirms or supersedes it.
+That direction replaced a read-only viewer fed by Foundry uploads (retired 2026-11-28). ADR 0002 was written for the upload design and is superseded by ADR 0003 (`docs/adr/0003-character-write-model-store-choices-derive-numbers.md`): the database stores the player's choices and never a derived value.
 
 ## A5E rules math
 
