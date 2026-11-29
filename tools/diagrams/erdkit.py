@@ -282,10 +282,11 @@ R_PLAY = [("#", "character_id", "bigint", "PK · FK character"), ("•", "hp_cur
           ("•", "hp_temp", "integer", ""), ("•", "spent", "jsonb", ""),
           ("•", "other", "jsonb", ""), ("•", "updated_at", "timestamptz", "")]
 R_OVERRIDE = [("#", "id", "bigint", PK), ("•", "character_id", "bigint", "FK character"),
-              ("•", "target", "text", ""), ("•", "operation", "text", ""), ("•", "value", "jsonb", ""),
-              ("•", "source_kind", "text", ""), ("•", "build_choice_id", "bigint", "FK build_choice · null"),
-              ("•", "reason", "text", ""),
-              ("•", "set_by_user_id", "text", "FK user"), ("•", "created_at", "timestamptz", "")]
+              ("•", "kind", "text", ""), ("•", "target_key", "text", N), ("•", "value", "numeric", N),
+              ("•", "build_choice_id", "bigint", "FK build_choice · null · cascade"),
+              ("•", "content_id", "text", "FK content · null"), ("•", "reason", "text", ""),
+              ("•", "created_by_user_id", "text", "FK user"), ("•", "created_at", "timestamptz", ""),
+              ("•", "updated_at", "timestamptz", "")]
 R_CLOG = [("#", "id", "bigint", PK), ("•", "character_id", "bigint", "FK character"),
           ("•", "actor_user_id", "text", "FK user"), ("•", "kind", "text", ""),
           ("•", "by_gm", "boolean", ""), ("•", "summary", "jsonb", ""), ("•", "at", "timestamptz", "")]

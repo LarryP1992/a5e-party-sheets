@@ -12,8 +12,7 @@ clog = card("change_log", play["r"] + GAP_X, CR, "Change log entry", "change_log
 csrc = card("character_source", clog["r"] + GAP_X, CR, "Character source", "character_source", R_CSRC)
 effect = card("active_effect", csrc["r"] + GAP_X, CR, "Active effect", "active_effect", R_EFFECT,
               "Columns provisional: Concurrent\nedits and live play state ticket")
-override = card("override", effect["r"] + GAP_X, CR, "Override", "override", R_OVERRIDE,
-                "Columns provisional: Rules\nenforcement and overrides ticket")
+override = card("override", effect["r"] + 260, CR, "Override", "override", R_OVERRIDE)
 
 content = card("content", effect["x"], TOP, "Content item", "content", R_CONTENT,
                "Placeholder. Owned by the\nContent library model ticket", "ctx", w=effect["w"])
@@ -42,13 +41,19 @@ rel("content_effect", [(cx, content["b"]), (cx, effect["y"])], "one0", "many0", 
 ox = override["r"] - 60
 rel("build_choice_override", [(ox, build_choice["b"]), (ox, override["y"])], "one0", "many0", B, "excused by",
     "excuses", {"build_choice", "override"})
+gx = (content["r"] + override["x"]) // 2
+oy = override["y"] + 150
+rel("content_override", [(content["r"], content["b"] - 20), (gx, content["b"] - 20), (gx, oy),
+                         (override["x"], oy)],
+    "one0", "many0", B, "stood in for by", "stands in for", {"content", "override"})
 
 finish(sys.argv[1], "A5E Party Sheets  ·  Character write model  ·  2 of 2: Play and records",
        "What changes at the table, the GM's standing rulings, and the history of\n"
        "changes: play state, active effects such as Bless or a condition, Overrides,\n"
        "the change log, and the slot for a future Foundry integration.\n"
        "\n"
-       "Decided on the Character write model ticket, 2026-11-28, ADR 0003. Living schema.\n"
+       "Decided on the Character write model ticket, 2026-11-28, ADR 0003. Override columns\n"
+       "settled on the Rules enforcement and overrides ticket, ADR 0004. Living schema.\n"
        "Notation: Salesforce Architects data model notation.\n"
        "Read parents above or left of children.\n"
        "Diagram 1 of 2: Build.", HY=-490)

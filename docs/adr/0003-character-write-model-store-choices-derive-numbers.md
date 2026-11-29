@@ -1,6 +1,6 @@
 # 0003 — Character write model: store choices, derive every number
 
-**Status:** accepted · **Date:** 2026-11-28 · **Supersedes:** [0002](0002-hybrid-snapshot-with-insert-only-read-model.md)
+**Status:** accepted · **Date:** 2026-11-28 · **Supersedes:** [0002](0002-hybrid-snapshot-with-insert-only-read-model.md) · **Amended by:** [0004](0004-rules-enforcement-caps-block-penalties-warn.md) (the `override` table)
 
 ## Context
 
