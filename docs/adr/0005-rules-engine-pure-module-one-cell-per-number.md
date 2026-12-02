@@ -1,6 +1,6 @@
 # 0005 — Rules engine: a pure module, three entry points, one cell per number
 
-**Status:** accepted · **Date:** 2026-11-29 · **Builds on:** [0003](0003-character-write-model-store-choices-derive-numbers.md) (what the engine reads), [0004](0004-rules-enforcement-caps-block-penalties-warn.md) (what the checker must return)
+**Status:** accepted · **Date:** 2026-11-29 · **Builds on:** [0003](0003-character-write-model-store-choices-derive-numbers.md) (what the engine reads), [0004](0004-rules-enforcement-caps-block-penalties-warn.md) (what the checker must return) · **Amended by:** [0006](0006-golden-tests-adventurers-guide-only-answer-key.md) (no Foundry defect list)
 
 ## Context
 
