@@ -1,6 +1,6 @@
 # 0004 — Rules enforcement: caps block, penalties warn, one checker on the server
 
-**Status:** accepted · **Date:** 2026-11-28 · **Amends:** [0003](0003-character-write-model-store-choices-derive-numbers.md) (the `override` table)
+**Status:** accepted · **Date:** 2026-11-28 · **Amends:** [0003](0003-character-write-model-store-choices-derive-numbers.md) (the `override` table) · **Amended by:** [0006](0006-golden-tests-adventurers-guide-only-answer-key.md) (golden tests)
 
 ## Context
 
