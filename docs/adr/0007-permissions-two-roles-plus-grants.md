@@ -1,6 +1,6 @@
 # 0007 — Permissions: two roles plus grants, one pure `can()`
 
-**Status:** accepted · **Date:** 2026-12-01 · **Related:** [0003](0003-character-write-model-store-choices-derive-numbers.md) (inventory rows), [0004](0004-rules-enforcement-caps-block-penalties-warn.md) (Overrides are GM-only), [0006](0006-golden-tests-adventurers-guide-only-answer-key.md) (`can()` is a test-first unit seam)
+**Status:** accepted · **Date:** 2026-12-01 · **Related:** [0003](0003-character-write-model-store-choices-derive-numbers.md) (inventory rows), [0004](0004-rules-enforcement-caps-block-penalties-warn.md) (Overrides are GM-only), [0006](0006-golden-tests-adventurers-guide-only-answer-key.md) (`can()` is a test-first unit seam) · **Amended by:** [0010](0010-play-state-commands-and-concurrent-edits.md) (opening a Trade)
 
 ## Context
 
