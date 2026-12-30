@@ -1,6 +1,6 @@
 # Lesson 06: Form actions and a server-side store
 
-**Dates:** written 2026-12-18, before stage 9; updated after each sitting
+**Dates:** written 2026-12-18, before stage 9; results added 2026-12-29
 **Project context:** Ticket 12, *Character creation and level-up flow prototype*, stage 9 (sittings 9a, 9b and 9c)
 **Branch:** `prototype/creation-flow` (throwaway; never merged into `main`)
 
@@ -16,9 +16,10 @@
 > 4. **Part 4** (sitting 9c). Roll back and No become form actions, then
 >    `use:enhance`.
 >
-> The **What happened** columns, **Mistakes** and **Findings** are empty on
-> purpose. Write your prediction before each experiment; we fill in the rest
-> after each sitting.
+> The results, **Findings** and **Mistakes** were added after the three
+> sittings. "Not recorded" means the experiment's prediction or result wasn't
+> written down. "Tested in a copy" means Claude ran it in a temporary copy of
+> the prototype.
 
 ## What you'll be able to do after this lesson
 
@@ -360,8 +361,12 @@ Without extra help (concept 11), this is the browser's own form behaviour, a
 - The browser sends the POST and shows the page that comes back, as if you'd
   typed a new address. The address bar now ends in `?/add`.
 - **All `$state` starts fresh**, as on any reload (lesson 02).
-- Pressing reload now asks "Confirm Form Resubmission". Reloading would
-  **send the same POST again**.
+- **Reload is a normal visit, not a resend.** By itself, a browser would ask
+  to resend the form and then **send the same POST again**. SvelteKit's
+  browser code prevents that: when the page loads, it calls
+  `history.replaceState`, and the browser forgets that the page came from a
+  POST. With JavaScript off, that code never runs, so a resend is still
+  possible. (The first version of this lesson got this wrong. See Mistakes.)
 
 ### 10. The stale-page check
 
@@ -388,6 +393,11 @@ refused.
 
 The same check catches a **resubmitted** POST (concept 9): the resent form
 still carries the old count.
+
+**A count can match by accident.** If tab A clears a one-roll log and adds a
+different roll, the count is 1 again, and tab B's old page is accepted. A
+`version` number that only goes up doesn't have this problem, which is why the
+real site uses one.
 
 ### 11. `use:enhance`: no full reload
 
@@ -553,9 +563,9 @@ empties, never reorders.
 
 | Try this | Your prediction | What happened |
 |---|---|---|
-| Open `/toy`, then reload it twice. Watch the terminal | | |
-| Import `getRolls` into `+page.svelte` | | |
-| Stop `pnpm dev` and start it again | | |
+| Open `/toy`, then reload it twice. Watch the terminal | Skipped | Skipped |
+| Import `getRolls` into `+page.svelte` | Skipped | Skipped |
+| Stop `pnpm dev` and start it again | Skipped | Skipped: nothing can change the list until T2, so a restart looks the same |
 
 ### Step T2: a form and an action, with no checks yet
 
@@ -610,13 +620,13 @@ toy doesn't need their values in the browser.
 
 | Try this | Your prediction | What happened |
 |---|---|---|
-| Add a d20 roll of 12. Watch the terminal: which line prints first, `add ran` or `load ran`? | | |
-| Look at the address bar after adding | | |
-| In Network, find the POST. What's in its Payload? | | |
-| Press reload right after adding | | |
-| Add with no die picked and the box empty | | |
-| Open `/toy` in a second browser (Safari, or a private window) | | |
-| Add a blank line to `toy-store.ts` and save it | | |
+| Add a d20 roll of 12. Watch the terminal: which line prints first, `add ran` or `load ran`? | Not recorded | Not recorded |
+| Look at the address bar after adding | Not recorded | It ends in `?/add` |
+| In Network, find the POST. What's in its Payload? | Not recorded | Not recorded |
+| Press reload right after adding | Not recorded | No resend prompt and no duplicate (seen in T4). Tested in a copy: the reload arrives as a GET |
+| Add with no die picked and the box empty | Not recorded | `d0: 0` is added to the log. A d20 roll of 77 got in too |
+| Open `/toy` in a second browser (Safari, or a private window) | Not recorded | Not recorded |
+| Add a blank line to `toy-store.ts` and save it | Not recorded | Not recorded |
 
 ### Step T3: check on the server, refuse with `fail()`
 
@@ -685,11 +695,11 @@ let { data, form }: PageProps = $props();
 
 | Try this | Your prediction | What happened |
 |---|---|---|
-| Add with no die picked | | |
-| Add a d12 roll of 15. What's left in the inputs afterwards? | | |
-| Add a d20 roll of 15 | | |
-| In the Elements tab, change a radio's `value` to `7`, pick it and add | | |
-| Status code of a refused POST in Network | | |
+| Add with no die picked | The die message appears in red | "Pick a die" in red |
+| Add a d12 roll of 15. What's left in the inputs afterwards? | The value message appears in red, with 1 to 12 | "Enter a number from 1 to 12" in red. The picked die is lost and must be picked again: the whole page reloaded |
+| Add a d20 roll of 15 | The roll is accepted | Not recorded |
+| In the Elements tab, change a radio's `value` to `7`, pick it and add | Not recorded | Sent directly to the server as `die=7`: refused with "Pick a die" |
+| Status code of a refused POST in Network | Not recorded | 400 (from the same direct test) |
 
 ### Step T4: the stale-page check, and a second action
 
@@ -739,10 +749,15 @@ the button, and a second form below the log.
 
 | Try this | Your prediction | What happened |
 |---|---|---|
-| Open two tabs. Add in tab A, then add in tab B without reloading | | |
-| Add a roll, then press reload and resend | | |
-| Clear the log in tab A, then add in tab B | | |
-| Look at the Payload of an add | | |
+| Open two tabs. Add in tab A, then add in tab B without reloading | Not recorded | Refused. Adding again in tab B without reloading then **works** |
+| Add a roll, then press reload and resend | Not recorded | No resend prompt appears. Sending the same POST twice directly: the second gets a 409 |
+| Clear the log in tab A, then add in tab B | Not recorded | The message appears, and the log in tab B becomes empty |
+| Look at the Payload of an add | Not recorded | Not recorded |
+
+**Why adding again worked, and why the log emptied.** The refusal redraws the
+whole page, and that runs `load`. Tab B then shows the current log and carries
+the current count, so the next try matches. In T5 a refusal no longer runs
+`load`, so tab B stays blocked until you reload it.
 
 ### Step T5: `use:enhance` and a callback
 
@@ -789,12 +804,12 @@ on the level-up page, that's `clearInputs()`.
 
 | Try this | Your prediction | What happened |
 |---|---|---|
-| Add three rolls. Watch `added`, the address bar and the inputs | | |
-| Press reload. What happens to `added`? | | |
-| Add a d12 roll of 15. What's left in the inputs now (compare with T3)? | | |
-| In Network, compare an add's request type and Response with T2's | | |
-| Turn JavaScript off (developer tools, Cmd+Shift+P, "Disable JavaScript") and add a roll | | |
-| With JavaScript still off, does `added` change? | | |
+| Add three rolls. Watch `added`, the address bar and the inputs | Not recorded | The counter goes up with the log |
+| Press reload. What happens to `added`? | Not recorded | The counter goes back to 0. The log stays |
+| Add a d12 roll of 15. What's left in the inputs now (compare with T3)? | Not recorded | The message appears and everything stays: the inputs, the counter and the log |
+| In Network, compare an add's request type and Response with T2's | Not recorded | Not recorded |
+| Turn JavaScript off (developer tools, Cmd+Shift+P, "Disable JavaScript") and add a roll | Not recorded | Not recorded |
+| With JavaScript still off, does `added` change? | Not recorded | No |
 
 Turn JavaScript back on, then delete the toy:
 `src/routes/toy/` and `src/lib/server/toy-store.ts`. Keep the `src/lib/server/`
@@ -1101,7 +1116,9 @@ Then, just before `</fieldset>` (after the `{/if}` that closes
 ```
 
 It sits outside the `rolled` block so it also shows when no method was
-picked. The page's own `hpError` line stays: it's the quick hint while
+picked. It must also be outside because the refusal reloads the page: that
+empties `hpMethod`, so anything inside the `rolled` block is hidden. The page's
+own `hpError` line stays inside the block: it's the quick hint while
 typing, and the server's message is the rule.
 
 **E4. New features card.** A `name` on the checkbox, and a message after its
@@ -1147,16 +1164,24 @@ happens in Piece D.
 
 | Try this | Your prediction | What happened |
 |---|---|---|
-| Confirm level 2. Which `$state` is reset afterwards, and why? | | |
-| Confirm level 2, then reload | | |
-| Restart `pnpm dev` | | |
-| Open a second tab. Confirm level 3 in tab A, then confirm in tab B | | |
-| Confirm a level, then press reload and resend | | |
-| Pick "I rolled" and type 15. In the Elements tab, delete Confirm's `disabled` and click it | | |
-| After that refusal, what's left in the cards? | | |
-| In Network, the Payload of a Confirm. Which fields are there with "average"? With "I rolled"? | | |
+| Confirm level 2. Which `$state` is reset afterwards, and why? | Not recorded | Not recorded |
+| Confirm level 2, then reload | Not recorded | The level is still in the Build |
+| Restart `pnpm dev` | Not recorded | The Build is reset. Nothing is kept |
+| Open a second tab. Confirm level 3 in tab A, then confirm in tab B | Not recorded | Tab B reloads fully and says "This page is out of date. Reload it." |
+| Confirm a level, then press reload and resend | Not recorded | Not recorded here. In the toy, reload never resent the form |
+| Pick "I rolled" and type 15. In the Elements tab, delete Confirm's `disabled` and click it | Not recorded | The **browser** blocks it with a pop-up, "Value must be less than or equal to 12", because of `max="12"`. With `max` deleted too, the server refuses it and its message appears |
+| After that refusal, what's left in the cards? | Not recorded | Nothing. Even Acknowledged is unticked |
+| In Network, the Payload of a Confirm. Which fields are there with "average"? With "I rolled"? | Not recorded | Not recorded |
 
 ---
+
+**Three layers guard the roll, and only the last one is a rule:**
+
+| Layer | What it does | Can the player remove it? |
+|---|---|---|
+| `disabled`, and the red hint while typing | the page's guidance | yes |
+| `min` and `max` | the browser's own check, before it sends the form | yes |
+| The `confirm` action | the server's check | **no** |
 
 ## Part 4: Roll back, No, and `use:enhance` (sitting 9c)
 
@@ -1247,11 +1272,11 @@ instead of always picking "I rolled":
 
 | Try this | Your prediction | What happened |
 |---|---|---|
-| Confirm up to level 4. Roll back to 3, Yes, change the pick, Confirm | | |
-| Roll back to 3, No | | |
-| Roll back twice (4 → 2). Yes at 3 and Confirm. Does the question appear for 4? | | |
-| Take the average at level 2, roll back, Yes. Which method is picked? | | |
-| Two tabs at level 4. Roll back in tab A, then in tab B | | |
+| Confirm up to level 4. Roll back to 3, Yes, change the pick, Confirm | Not recorded | Works: level 4 is updated in place |
+| Roll back to 3, No | Not recorded | Level 4 is deleted from the Build |
+| Roll back twice (4 → 2). Yes at 3 and Confirm. Does the question appear for 4? | Not recorded | Yes: the reload reset `answeredPrevious` |
+| Take the average at level 2, roll back, Yes. Which method is picked? | Not recorded | "I rolled", with 7: the G3 change to `usePreviousYes` was missed. After the fix, the average is picked |
+| Two tabs at level 4. Roll back in tab A, then in tab B | Not recorded | "This page is out of date. Reload it." |
 
 ### Piece H: `use:enhance`, and clearing the inputs after a success
 
@@ -1303,26 +1328,76 @@ Stage 8 called `clearInputs()` at the end of `confirmLevel()` and
 On a refusal, nothing is cleared: `update()` shows the message, and the picks
 stay for the player to fix.
 
+**H4. Make "done" mean "a legal pick".** This step was added during the
+sitting. With plain `use:enhance` and no callback, the level 3 Archetype card
+said "done" with nothing selected:
+
+1. Yes at level 4 put `"Ability Score Increase"` in `choice`.
+2. Roll back no longer reloaded the page, so `choice` kept that value.
+3. Level 3 has no such option, so no radio was selected.
+4. The card only checked `choice !== ""`, and the old value isn't empty.
+
+The callback clears the old value. The check was still too weak, so ask the
+real question instead, below `hpDone`:
+
+```ts
+  let choiceDone = $derived(
+    nextLevel !== undefined && nextLevel.options.includes(choice),
+  );
+```
+
+**`.includes(x)`** is true when the list contains `x`. Apex parallel:
+`List.contains()`. Use `choiceDone` in place of `choice !== ""` in
+`readyToConfirm`, in the card's `class:done`, and in its `(done)` label.
+
 ### The experiments, with `use:enhance` (9c)
 
 | Try this | Your prediction | What happened |
 |---|---|---|
-| Repeat "roll back twice, Yes at 3, Confirm". Does the question appear for 4 now? | | |
-| Start picks for level 4, then roll back to 3. What's in the cards? | | |
-| Delete Confirm's `disabled` again and submit an HP of 15. What's left in the cards (compare with 9b)? | | |
-| In Network, compare a Confirm with 9b's | | |
-| Turn JavaScript off and level up from 2 to 3 | | |
-| With JavaScript off: Roll back, then No. Then Yes | | |
+| Repeat "roll back twice, Yes at 3, Confirm". Does the question appear for 4 now? | Not recorded | Tested in a copy: yes. The callback resets `answeredPrevious` |
+| Start picks for level 4, then roll back to 3. What's in the cards? | Not recorded | Tested in a copy: the question appears. After No, the cards are empty |
+| Delete Confirm's `disabled` again and submit an HP of 15. What's left in the cards (compare with 9b)? | Not recorded | Tested in a copy: everything stays, with the server's message (`max` was deleted too) |
+| In Network, compare a Confirm with 9b's | Not recorded | Not recorded |
+| Turn JavaScript off and level up from 2 to 3 | Not recorded | **Not possible.** Read from the server's HTML: Confirm arrives `disabled`, and the roll box is missing. Only JavaScript can change either |
+| With JavaScript off: Roll back, then No. Then Yes | Not recorded | Not recorded |
 
 ---
 
 ## Findings
 
-*Filled in after the sittings.* They become a dated comment on ticket 12.
+These are also a dated comment on ticket 12.
+
+1. **The Build can live on the server.** It survives a reload, and a restart
+   wipes it because the store is only memory. Confirm, Roll back and No are
+   form actions. Yes stays in the browser, because it only pre-fills.
+2. **The server check is the only rule.** A player can remove `disabled` and
+   `max` in the developer tools. The action still refused the roll.
+3. **Every form that changes a level sends the level it's showing**, and the
+   server refuses a stale one. A plain count can match by accident, so the
+   real site uses the Character's `version`.
+4. **A refusal must not lose the player's picks.** Without `use:enhance`, one
+   bad roll cleared every card. With it, the picks stay.
+5. **"Done" must come from the legal options**, not from a field that isn't
+   empty.
+6. **Storing the HP method works.** Yes restores average or rolled exactly.
+7. **Leveling up needs JavaScript.** Confirm arrives disabled, and the roll box
+   only appears once "I rolled" is picked. Whether the real site requires
+   JavaScript is still to be decided.
+8. **Pain point for stage 10:** the roll box starts at `0`, so typing 16 shows
+   `016`.
 
 ## Mistakes
 
-*Filled in after the sittings.*
+| What happened | Why | Fix, and what to remember |
+|---|---|---|
+| Every valid level was refused with "Tick Acknowledged" | The action read `formData.get("acknoledged")`, a misspelled name | Field names are plain strings, so TypeScript can't check them. When a form check always fails, compare the input's `name` with the name in `get()` first |
+| "I rolled" was always refused | `name="rolledHp"` was put on the radio, not on the number box. The instruction said only "the roll box" | The radio is `hpMethod`; the number box is `rolledHp` |
+| The server's HP refusal didn't appear | Its message was inside `{#if hpMethod === "rolled"}`, and the reload had emptied `hpMethod` | Put a server message where it shows whatever the browser state is |
+| The browser's pop-up looked like the server's refusal | `max="12"` stops the submit before anything is sent | Look for the POST in the Network tab. No POST means the server never saw it |
+| Yes still picked "I rolled" after an average | `usePreviousYes` still said `hpMethod = "rolled"` | Use `previousStep.hpMethod`. Both are valid strings, so only trying it shows the bug |
+| A card said "done" with nothing selected | An old `choice` from another level wasn't empty | Clear after a success, and check against the options (H4) |
+| `satisfies Actions` was dropped in T3 | Lost while replacing the action | Nothing broke, so nothing warned. Check the end of a block after replacing it |
+| The lesson said reload would resend the form | It described a plain browser and missed what SvelteKit does on load | Concept 9 is corrected. Test a claim about the browser before teaching it |
 
 ---
 
@@ -1346,7 +1421,10 @@ stay for the player to fix.
 8. **`use:enhance` keeps the page, and its state.** Clear what needs clearing
    in a callback, after a success only.
 9. **Progressive enhancement:** plain HTML first, JavaScript to make it
-   smoother.
+   smoother. A button that starts `disabled` breaks this, because only
+   JavaScript can enable it.
+10. **Ask the real question.** "Is this pick legal here?" is safer than "is
+    this field filled in?"
 
 ---
 
@@ -1368,7 +1446,7 @@ stay for the player to fix.
 9. Tabs A and B both show 2 rolls. A adds one, then B adds one. What happens
    with the count check, and what would happen without it?
 10. After a POST without `use:enhance`, you press reload. What does the
-    browser do, and what stops a duplicate level?
+    browser do? When could a duplicate still be sent, and what stops it?
 11. A refused submit keeps the inputs with `use:enhance`. Why are they empty
     without it?
 12. A button inside a form should only run browser code. What do you write?
@@ -1402,8 +1480,10 @@ stay for the player to fix.
 9. B is refused with the 409 message, because its hidden count says 2 and the
    server has 3. Without the check, B's roll is added on top of a list B never
    saw. On the level-up page, that would confirm the wrong level.
-10. It sends the same POST again (after asking). The hidden `level` check
-    refuses it, because the server has already moved on to the next level.
+10. It visits the page again with a GET, because SvelteKit's code made the
+    browser forget the POST. With JavaScript off, the browser can still resend
+    the POST. The hidden `level` check refuses it, because the server has
+    already moved on to the next level.
 11. Without `use:enhance`, the browser loads a fresh page from the server, so
     every input starts empty. With it, the page stays and a failure leaves the
     inputs alone.
@@ -1447,7 +1527,9 @@ stay for the player to fix.
 | **400 / 409** | HTTP status codes: bad request / conflict (the page is out of date) |
 | **`form` prop** | What the last form action sent back, or `null` |
 | **Stale page** | A page showing data that has changed on the server since it loaded |
-| **Resubmission** | Reloading after a POST, which sends the same POST again |
+| **Resubmission** | Sending the same POST again by reloading. SvelteKit prevents it while JavaScript is running |
+| **`min` / `max`** | Limits on a number input. The browser checks them before it sends the form |
+| **`.includes(x)`** | True when a list contains `x` |
 | **`use:enhance`** | Sends a form in the background and updates the page in place, without a full reload |
 | **Progressive enhancement** | Build the page to work as plain HTML, then let JavaScript make it smoother |
 | **Callback** | A function you hand over for something else to run later |
@@ -1458,7 +1540,10 @@ stay for the player to fix.
 
 ## Safe to hand off to AI next time
 
-*Filled in after the sittings.*
+Adding a second form action that follows the first one's pattern, adding a
+message under a field, attaching a finished callback to more forms, and the
+delete-toy-then-commit routine. Keep for yourself: deciding what the server
+must check, and trying every refusal by hand.
 
 ## Next up: Lesson 07
 
